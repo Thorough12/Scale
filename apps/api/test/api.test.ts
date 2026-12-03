@@ -196,6 +196,13 @@ describe('accounts', () => {
     const [row] = await db.select().from(schema.users).where(eq(schema.users.id, r.body.id));
     expect(row!.phiEnc).not.toContain('Hypertension');
   });
+  it('a partial profile update keeps fields that were not sent', async () => {
+    const admin = await login(app, 'admin@brightwater.care');
+    expect((await admin.put(`/api/users/${ids.admin}`).set('x-csrf-token', admin.csrf).send({ preferred_language: 'es' })).status).toBe(200);
+    const [row] = await db.select().from(schema.users).where(eq(schema.users.id, ids.admin));
+    expect(row!.city).toBe('Philadelphia');
+    expect(row!.preferredLanguage).toBe('es');
+  });
   it('deleting an aide reopens their future shifts', async () => {
     const admin = await login(app, 'admin@brightwater.care');
     const r = await admin.delete(`/api/users/${ids.aides[7]}`).set('x-csrf-token', admin.csrf);

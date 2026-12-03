@@ -25,7 +25,7 @@ const schema = z.object({
   MAX_FAILED_LOGINS: z.coerce.number().default(5),
   LOCKOUT_MINUTES: z.coerce.number().default(15),
   BCRYPT_ROUNDS: z.coerce.number().default(12),
-  REQUIRE_MFA_FOR_ADMINS: bool.default('false'),
+  REQUIRE_MFA_FOR_ADMINS: bool.default(false),
 
   DISPATCH_RADIUS_MILES: z.coerce.number().default(10),
   CALL_RING_SECONDS: z.coerce.number().default(30),
@@ -43,7 +43,7 @@ const schema = z.object({
   GEOCODER: z.enum(['census', 'google', 'none']).default('census'),
   GOOGLE_GEOCODING_API_KEY: z.string().optional(),
 
-  DEMO_LOGINS: bool.default('true'),
+  DEMO_LOGINS: bool.default(true),
 });
 
 const parsed = schema.safeParse(process.env);

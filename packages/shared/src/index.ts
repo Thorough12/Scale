@@ -52,7 +52,17 @@ export const createUserSchema = z.object({
   lat: optCoord, lng: optCoord,
   phi: phiSchema,
 });
-export const updateUserSchema = createUserSchema.omit({ role: true }).partial();
+// No defaults here: fields left out of an update must keep their current values.
+export const updateUserSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.').optional(),
+  first_name: z.string().trim().min(1, 'First name is required.').max(80).optional(),
+  last_name: z.string().trim().min(1, 'Last name is required.').max(80).optional(),
+  preferred_language: z.enum(LANGUAGE_CODES).optional(),
+  city: z.string().max(80).optional(),
+  zip: z.string().max(10).optional(),
+  lat: optCoord, lng: optCoord,
+  phi: phiSchema,
+});
 
 export const shiftTimesSchema = z.object({ start_at: z.string().datetime(), end_at: z.string().datetime() })
   .refine((v) => new Date(v.end_at) > new Date(v.start_at), { message: 'The end time must be after the start time.' })
