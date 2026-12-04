@@ -19,6 +19,7 @@ import * as logs from 'aws-cdk-lib/aws-logs';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
+import * as cr from 'aws-cdk-lib/custom-resources';
 
 export interface SwiftStackProps extends cdk.StackProps {
   agencyName: string;
@@ -49,8 +50,19 @@ export class SwiftStack extends cdk.Stack {
     const isolated = { subnetType: ec2.SubnetType.PRIVATE_ISOLATED };
     const tasksSg = new ec2.SecurityGroup(this, 'TasksSg', { vpc, description: 'Swift app tasks' });
     const albSg = new ec2.SecurityGroup(this, 'AlbSg', { vpc, description: 'Swift internal load balancer' });
-    // CloudFront's VPC origin reaches the internal load balancer from inside the VPC.
-    albSg.addIngressRule(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80), 'CloudFront VPC origin');
+    // CloudFront's VPC origin connects from CloudFront's origin-facing addresses, published as an AWS-managed
+    // prefix list. Its ID differs by region, so look it up at deploy time.
+    const cfPrefixList = new cr.AwsCustomResource(this, 'CloudFrontPrefixList', {
+      onUpdate: {
+        service: 'EC2', action: 'describeManagedPrefixLists',
+        parameters: { Filters: [{ Name: 'prefix-list-name', Values: ['com.amazonaws.global.cloudfront.origin-facing'] }] },
+        physicalResourceId: cr.PhysicalResourceId.of('cloudfront-origin-facing'),
+        outputPaths: ['PrefixLists.0.PrefixListId'],
+      },
+      policy: cr.AwsCustomResourcePolicy.fromSdkCalls({ resources: cr.AwsCustomResourcePolicy.ANY_RESOURCE }),
+      installLatestAwsSdk: false,
+    });
+    albSg.addIngressRule(ec2.Peer.prefixList(cfPrefixList.getResponseField('PrefixLists.0.PrefixListId')), ec2.Port.tcp(80), 'CloudFront (VPC origin)');
 
     // ---------------- secrets ----------------
     const phiKey = new sm.Secret(this, 'PhiEncryptionKey', {
