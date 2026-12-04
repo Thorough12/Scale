@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { alias } from 'drizzle-orm/pg-core';
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
-import { sendMessageSchema } from '@hearth/shared';
+import { sendMessageSchema } from '@swift/shared';
 import { db, schema } from '../db/index.js';
 import { audit } from '../lib/audit.js';
 import { decrypt, encrypt } from '../lib/crypto.js';

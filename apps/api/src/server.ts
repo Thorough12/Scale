@@ -7,7 +7,7 @@ import { pool } from './db/index.js';
 import { redis } from './lib/redis.js';
 
 startSubscriber();
-const server = createApp().listen(config.PORT, () => logger.info(`Hearth API listening on :${config.PORT} (${config.NODE_ENV})`));
+const server = createApp().listen(config.PORT, () => logger.info(`Swift API listening on :${config.PORT} (${config.NODE_ENV})`));
 
 async function shutdown(signal: string) {
   logger.info({ signal }, 'shutting down');

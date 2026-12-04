@@ -45,7 +45,7 @@ router.post('/gather/:attemptId', async (req, res) => {
   const accept = req.body?.Digits === '1';
   try {
     await respond(a.id, a.aideId, accept, 'phone');
-    twiml(res, accept ? '<Say>You are confirmed for this shift. Details are in the Hearth app. Thank you.</Say>' : '<Say>Okay, we will ask someone else. Thank you.</Say>');
+    twiml(res, accept ? '<Say>You are confirmed for this shift. Details are in the Swift app. Thank you.</Say>' : '<Say>Okay, we will ask someone else. Thank you.</Say>');
   } catch (e) {
     twiml(res, `<Say>${(e as { status?: number }).status === 409 ? 'Sorry, this shift was just filled.' : 'Sorry, something went wrong.'}</Say>`);
   }

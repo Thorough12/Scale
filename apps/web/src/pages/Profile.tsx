@@ -1,7 +1,7 @@
 // The signed-in user's own profile, photo, password and two-step verification.
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { SELF_EDITABLE_FIELDS } from '@hearth/shared';
+import { SELF_EDITABLE_FIELDS } from '@swift/shared';
 import { api, post } from '../lib/api';
 import { Icon } from '../lib/icons';
 import { useSession } from '../hooks/session';

@@ -1,7 +1,7 @@
 // Create or edit a shift (agency staff), or request care (client).
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CARE_TYPES, type Shift } from '@hearth/shared';
+import { CARE_TYPES, type Shift } from '@swift/shared';
 import { api, post } from '../../lib/api';
 import { addDays, dayKey, fullName, startOfDay } from '../../lib/format';
 import { useSession } from '../../hooks/session';

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { PHI_FIELDS, type Role } from '@hearth/shared';
+import { PHI_FIELDS, type Role } from '@swift/shared';
 import { api } from '../lib/api';
 import { useSession } from '../hooks/session';
 import { Dialog, DialogHead, useFail, useToast } from '../components/ui';

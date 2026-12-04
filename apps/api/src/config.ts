@@ -12,7 +12,7 @@ const schema = z.object({
   TIMEZONE: z.string().default('America/New_York'),
   LOG_LEVEL: z.string().default('info'),
 
-  DATABASE_URL: z.string().default('postgresql://postgres@localhost:5432/hearth'),
+  DATABASE_URL: z.string().default('postgresql://postgres@localhost:5432/swift'),
   REDIS_URL: z.string().default('redis://localhost:6379'),
   UPLOAD_DIR: z.string().default('./data/uploads'),
 

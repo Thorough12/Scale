@@ -4,7 +4,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { and, asc, desc, eq, gt, inArray, lt, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import {
   CARE_TYPES, createShiftSchema, updateShiftSchema, reasonSchema, assignSchema, approveSchema, respondSchema, shiftTimesSchema, type Shift,
-} from '@hearth/shared';
+} from '@swift/shared';
 import { config } from '../config.js';
 import { db, schema } from '../db/index.js';
 import { audit } from '../lib/audit.js';

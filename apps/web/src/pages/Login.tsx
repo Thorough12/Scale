@@ -12,7 +12,7 @@ export function Login({ message, mfaStep, onSignedIn }: { message?: string; mfaS
   const [demo, setDemo] = useState<Demo | null>(null);
   useEffect(() => { api<Demo>('/auth/demo').then(setDemo).catch(() => {}); }, []);
   useEffect(() => {
-    if (mfaStep) setCsrf(document.cookie.split('; ').find((c) => /hearth_csrf=/.test(c))?.split('=')[1] ?? '');
+    if (mfaStep) setCsrf(document.cookie.split('; ').find((c) => /swift_csrf=/.test(c))?.split('=')[1] ?? '');
   }, [mfaStep]);
 
   const signIn = async (e?: FormEvent, creds = { email, password }) => {
@@ -33,7 +33,7 @@ export function Login({ message, mfaStep, onSignedIn }: { message?: string; mfaS
 
   return <div className="login">
     <section className="login-side" aria-hidden="true">
-      <div className="brand"><img src="/icon.svg" width={32} height={32} alt="" /> Hearth</div>
+      <div className="brand"><img src="/icon.svg" width={32} height={32} alt="" /> Swift</div>
       <div>
         <h1>Every visit covered, even when plans change.</h1>
         <div className="ladder-art">
@@ -41,7 +41,7 @@ export function Login({ message, mfaStep, onSignedIn }: { message?: string; mfaS
           <div className="ring"><span className="dot" /><b>Lin C.</b><span>calling now</span><span>2.9 mi</span></div>
           <div><span className="dot" /><b>Rose P.</b><span>next</span><span>7.2 mi</span></div>
         </div>
-        <p>When an aide calls off, Hearth alerts every aide within 10 miles and starts phoning them, nearest first, until someone says yes.</p>
+        <p>When an aide calls off, Swift alerts every aide within 10 miles and starts phoning them, nearest first, until someone says yes.</p>
       </div>
       <span className="small">Schedules, call-outs, and secure messages for home care agencies.</span>
     </section>
@@ -60,7 +60,7 @@ export function Login({ message, mfaStep, onSignedIn }: { message?: string; mfaS
             <span>{a.name}</span><span className="muted small">{a.role}</span></button></li>)}</ul></details>}
         <p className="security-note"><Icon name="lock" /><span>Protected health information. Sessions sign out after 15 minutes of inactivity, and every record you open is logged.</span></p>
       </> : <>
-        <h2>Enter your code</h2><p className="muted">Open your authenticator app and enter the 6-digit code for Hearth.</p>
+        <h2>Enter your code</h2><p className="muted">Open your authenticator app and enter the 6-digit code for Swift.</p>
         <form onSubmit={verify}>
           {error && <div className="error-box" role="alert">{error}</div>}
           <label className="field">Verification code<input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus value={code} onChange={(e) => setCode(e.target.value)} /></label>

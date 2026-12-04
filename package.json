@@ -1,7 +1,7 @@
 {
-  "name": "hearth",
+  "name": "swift",
   "private": true,
-  "description": "Hearth: home care scheduling, dispatch and secure messaging",
+  "description": "Swift: home care scheduling, dispatch and secure messaging",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -10,12 +10,12 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "dev": "npm run dev -w @hearth/api & npm run dev:worker -w @hearth/api & npm run dev -w @hearth/web",
-    "build": "npm run build -w @hearth/shared && npm run build -w @hearth/api && npm run build -w @hearth/web",
+    "dev": "npm run dev -w @swift/api & npm run dev:worker -w @swift/api & npm run dev -w @swift/web",
+    "build": "npm run build -w @swift/shared && npm run build -w @swift/api && npm run build -w @swift/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test -w @hearth/api",
-    "db:migrate": "npm run db:migrate -w @hearth/api",
-    "db:seed": "npm run db:seed -w @hearth/api"
+    "test": "npm run test -w @swift/api",
+    "db:migrate": "npm run db:migrate -w @swift/api",
+    "db:seed": "npm run db:seed -w @swift/api"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -1,6 +1,6 @@
 # HIPAA Security Rule mapping
 
-Hearth stores electronic protected health information (ePHI): demographics, diagnoses, care needs, visit notes and messages. The table below shows how the software meets the **technical safeguards** in 45 CFR §164.312, and where each one lives in the code.
+Swift stores electronic protected health information (ePHI): demographics, diagnoses, care needs, visit notes and messages. The table below shows how the software meets the **technical safeguards** in 45 CFR §164.312, and where each one lives in the code.
 
 | Safeguard | Implementation | Code |
 |---|---|---|

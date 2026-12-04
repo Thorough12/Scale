@@ -5,7 +5,7 @@ import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import multer from 'multer';
 import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
-import { PHI_FIELDS, SELF_EDITABLE_FIELDS, LANGUAGE_CODES, createUserSchema, updateUserSchema, type Role } from '@hearth/shared';
+import { PHI_FIELDS, SELF_EDITABLE_FIELDS, LANGUAGE_CODES, createUserSchema, updateUserSchema, type Role } from '@swift/shared';
 import { config } from '../config.js';
 import { db, schema } from '../db/index.js';
 import { audit } from '../lib/audit.js';

@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgresql://postgres@localhost:5432/hearth_test',
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgresql://postgres@localhost:5432/swift_test',
       REDIS_URL: process.env.TEST_REDIS_URL ?? 'redis://localhost:6379/1',
       CALL_RING_SECONDS: '2',
       BCRYPT_ROUNDS: '4',

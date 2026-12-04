@@ -1,10 +1,10 @@
 // Live events: any process publishes to Redis; each API instance forwards to its own SSE connections.
 import type { Response } from 'express';
-import type { LiveEvent } from '@hearth/shared';
+import type { LiveEvent } from '@swift/shared';
 import { redis, createRedis } from '../lib/redis.js';
 import { logger } from '../lib/logger.js';
 
-const CHANNEL = 'hearth:user:';
+const CHANNEL = 'swift:user:';
 
 export function publish<T extends LiveEvent['type']>(userId: number, type: T, data: Extract<LiveEvent, { type: T }>['data']) {
   redis.publish(`${CHANNEL}${userId}`, JSON.stringify({ type, data })).catch((err) => logger.warn({ err }, 'publish failed'));

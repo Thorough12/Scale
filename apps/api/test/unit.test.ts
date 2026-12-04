@@ -3,7 +3,7 @@ import { encrypt, decrypt, needsRotation } from '../src/lib/crypto.js';
 import { hotp, totpVerify, totpSecret } from '../src/lib/totp.js';
 import { milesBetween, roundCoord } from '../src/lib/geo.js';
 import { stripJpegMetadata, sniffImage } from '../src/routes/users.js';
-import { passwordProblems } from '@hearth/shared';
+import { passwordProblems } from '@swift/shared';
 
 describe('PHI encryption', () => {
   it('round-trips and never stores plaintext', () => {

@@ -1,7 +1,7 @@
 // Live events, notifications, translation, admin dashboard and the access log.
 import { Router } from 'express';
 import { and, desc, eq, gte, inArray, isNull, like, lt, or, sql } from 'drizzle-orm';
-import { translateSchema } from '@hearth/shared';
+import { translateSchema } from '@swift/shared';
 import { config } from '../config.js';
 import { db, schema } from '../db/index.js';
 import { audit, verifyChain } from '../lib/audit.js';

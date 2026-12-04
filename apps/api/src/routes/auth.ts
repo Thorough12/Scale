@@ -3,7 +3,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import QRCode from 'qrcode';
 import { and, eq, ne, sql } from 'drizzle-orm';
-import { loginSchema, mfaCodeSchema, passwordChangeSchema, passwordProblems } from '@hearth/shared';
+import { loginSchema, mfaCodeSchema, passwordChangeSchema, passwordProblems } from '@swift/shared';
 import { config } from '../config.js';
 import { db, schema } from '../db/index.js';
 import { audit } from '../lib/audit.js';
@@ -111,7 +111,7 @@ router.post('/mfa/setup', requireAuth, async (req, res) => {
   const secret = totpSecret();
   await db.update(users).set({ mfaSecretEnc: encrypt(secret) }).where(eq(users.id, req.user!.id));
   const [agency] = await db.select({ name: agencies.name }).from(agencies).where(eq(agencies.id, req.user!.agencyId));
-  const label = encodeURIComponent(`Hearth (${agency!.name})`);
+  const label = encodeURIComponent(`Swift (${agency!.name})`);
   const uri = `otpauth://totp/${label}:${encodeURIComponent(req.user!.email)}?secret=${secret}&issuer=${label}`;
   res.json({ secret, qr: await QRCode.toDataURL(uri, { margin: 1, width: 220 }) });
 });

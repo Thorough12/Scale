@@ -1,7 +1,7 @@
 // Live updates over Server-Sent Events: refresh the right queries and surface incoming shift calls.
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { PublicShiftSummary } from '@hearth/shared';
+import type { PublicShiftSummary } from '@swift/shared';
 import { useToast } from '../components/ui';
 import { useSession } from './session';
 

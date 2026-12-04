@@ -1,4 +1,4 @@
-import type { Shift, ShiftStatus } from '@hearth/shared';
+import type { Shift, ShiftStatus } from '@swift/shared';
 
 export const fmtTime = (iso: string | Date) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 export const fmtDay = (iso: string | Date) => new Date(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });

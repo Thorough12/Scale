@@ -7,8 +7,8 @@ import { randomToken, sha256, safeEqual } from '../lib/crypto.js';
 import { audit } from '../lib/audit.js';
 import type { SessionUser } from '../types/express.js';
 
-export const SESSION_COOKIE = config.IS_PROD ? '__Host-hearth_session' : 'hearth_session';
-export const CSRF_COOKIE = config.IS_PROD ? '__Host-hearth_csrf' : 'hearth_csrf';
+export const SESSION_COOKIE = config.IS_PROD ? '__Host-swift_session' : 'swift_session';
+export const CSRF_COOKIE = config.IS_PROD ? '__Host-swift_csrf' : 'swift_csrf';
 
 export function parseCookies(req: Request) {
   const out: Record<string, string> = {};

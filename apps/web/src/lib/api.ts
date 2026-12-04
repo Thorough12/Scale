@@ -16,7 +16,7 @@ export async function api<T = any>(path: string, { method = 'GET', body, form, b
   const r = await fetch(`/api${path}`, { method, headers, body: payload, credentials: 'same-origin' });
   if (!background) lastTouch = Date.now();
   const data = (r.headers.get('content-type') ?? '').includes('json') ? await r.json() : null;
-  if (r.status === 401 && !/^\/auth\/(login|mfa|me)/.test(path)) window.dispatchEvent(new CustomEvent('hearth:signed-out', { detail: 'Your session ended. Sign in again to continue.' }));
+  if (r.status === 401 && !/^\/auth\/(login|mfa|me)/.test(path)) window.dispatchEvent(new CustomEvent('swift:signed-out', { detail: 'Your session ended. Sign in again to continue.' }));
   if (!r.ok) throw new ApiError(r.status, data?.error ?? 'Something went wrong. Try again.', data);
   return data as T;
 }

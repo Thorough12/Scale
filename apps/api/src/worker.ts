@@ -31,7 +31,7 @@ export function startWorkers() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const w = startWorkers();
-  logger.info('Hearth worker started');
+  logger.info('Swift worker started');
   const shutdown = async () => { await w.stop(); await pool.end(); process.exit(0); };
   process.on('SIGTERM', () => void shutdown());
   process.on('SIGINT', () => void shutdown());

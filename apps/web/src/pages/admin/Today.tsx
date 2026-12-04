@@ -1,7 +1,7 @@
 // Agency home: coverage at a glance, live call-outs, client requests, open shifts, today's visits.
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Campaign, Shift } from '@hearth/shared';
+import type { Campaign, Shift } from '@swift/shared';
 import { api, post } from '../../lib/api';
 import { Icon } from '../../lib/icons';
 import { addDays, fmtDay, fmtLongDay, fmtRange, fmtTime, fullName, hours, startOfDay } from '../../lib/format';

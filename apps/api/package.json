@@ -1,5 +1,5 @@
 {
-  "name": "@hearth/api",
+  "name": "@swift/api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
-    "@hearth/shared": "*",
+    "@swift/shared": "*",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.81.6",
     "dotenv": "^16.6.1",

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Shift } from '@hearth/shared';
+import type { Shift } from '@swift/shared';
 import { api, post } from '../lib/api';
 import { Icon } from '../lib/icons';
 import { addDays, dayKey, fmtDay, fmtLongDay, fmtRange, fmtTime, fullName, hours, startOfDay } from '../lib/format';

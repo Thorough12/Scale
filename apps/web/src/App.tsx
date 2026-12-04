@@ -47,8 +47,8 @@ export function App() {
   useEffect(() => { void boot(); }, [boot]);
   useEffect(() => {
     const h = (e: Event) => { if (session) { qc.clear(); setSession(null); setState({ loading: false, message: (e as CustomEvent).detail }); } };
-    window.addEventListener('hearth:signed-out', h);
-    return () => window.removeEventListener('hearth:signed-out', h);
+    window.addEventListener('swift:signed-out', h);
+    return () => window.removeEventListener('swift:signed-out', h);
   }, [session, qc]);
 
   if (state.loading) return <div className="full-center">Loading…</div>;
@@ -83,7 +83,7 @@ function Shell() {
   const home = me.role === 'admin' ? '/today' : '/schedule';
   return <div className="shell">
     <aside className={`rail ${menu ? 'open' : ''}`} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false); }}>
-      <div className="brand"><img src="/icon.svg" width={28} height={28} alt="" /> Hearth</div>
+      <div className="brand"><img src="/icon.svg" width={28} height={28} alt="" /> Swift</div>
       <div className="agency">{s.agency.name}</div>
       <nav aria-label="Main">{NAV[me.role]!.map(([to, label, ic]) => <NavLink key={to} to={to} aria-current={undefined}>
         {({ isActive }) => <span className="navlink" data-active={isActive}><Icon name={ic} /><span>{label}</span>
@@ -94,7 +94,7 @@ function Shell() {
         <button className="btn ghost sm" onClick={() => s.signOut('You signed out.')} aria-label="Sign out" title="Sign out"><Icon name="out" /></button></div>
     </aside>
     <div>
-      <div className="mobile-bar"><button className="btn ghost sm" onClick={() => setMenu((m) => !m)} aria-label="Open menu"><Icon name="menu" /></button><b>Hearth</b></div>
+      <div className="mobile-bar"><button className="btn ghost sm" onClick={() => setMenu((m) => !m)} aria-label="Open menu"><Icon name="menu" /></button><b>Swift</b></div>
       <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Navigate to={home} replace />} />

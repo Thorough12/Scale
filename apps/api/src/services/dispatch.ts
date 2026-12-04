@@ -5,7 +5,7 @@
 // at a time, nearest first. Ring timers are BullMQ delayed jobs; the first aide to accept is assigned and
 // every other call stops. Postgres row locks and advisory locks make concurrent accepts/claims safe.
 import { and, asc, desc, eq, gt, inArray, lt, ne, sql } from 'drizzle-orm';
-import type { PublicShiftSummary, Campaign } from '@hearth/shared';
+import type { PublicShiftSummary, Campaign } from '@swift/shared';
 import { config } from '../config.js';
 import { db, schema, type Tx } from '../db/index.js';
 import { milesBetween, round1 } from '../lib/geo.js';
@@ -81,7 +81,7 @@ export async function broadcastOpenShift(shift: ShiftRow, reason: 'calloff' | 'n
       body: `${shift.careType} · ${when} · ${c?.city ?? ''}`, link: `/open-shifts?shift=${shift.id}`,
     });
     publish(a.id, 'open_shifts_changed', {});
-    await queueSms(a.id, `${reason === 'calloff' ? 'Coverage needed' : 'New case'} near you: ${when}. Open Hearth to view and claim.`);
+    await queueSms(a.id, `${reason === 'calloff' ? 'Coverage needed' : 'New case'} near you: ${when}. Open Swift to view and claim.`);
   }));
   return aides.length;
 }

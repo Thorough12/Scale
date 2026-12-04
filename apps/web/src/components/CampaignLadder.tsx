@@ -1,5 +1,5 @@
 // The live call-out ladder: who is being called, in distance order, and how each call ended.
-import type { Campaign } from '@hearth/shared';
+import type { Campaign } from '@swift/shared';
 import { Avatar } from './ui';
 import { ago, fmtDay, fmtRange, fullName } from '../lib/format';
 import { useSession } from '../hooks/session';

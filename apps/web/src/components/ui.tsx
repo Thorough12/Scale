@@ -1,7 +1,7 @@
 // Small shared UI pieces: avatar, status badge, native <dialog> wrapper, toasts, confirm prompts.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { ShiftStatus } from '@hearth/shared';
+import type { ShiftStatus } from '@swift/shared';
 import { Icon } from '../lib/icons';
 import { STATUS_LABEL } from '../lib/format';
 

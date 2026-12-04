@@ -5,7 +5,7 @@ import { redis } from '../lib/redis.js';
 import { config } from '../config.js';
 
 const store = (prefix: string) => config.NODE_ENV === 'test' ? undefined : new RedisStore({
-  prefix: `hearth:rl:${prefix}:`,
+  prefix: `swift:rl:${prefix}:`,
   sendCommand: (command: string, ...args: string[]) => redis.call(command, ...args) as Promise<RedisReply>,
 });
 

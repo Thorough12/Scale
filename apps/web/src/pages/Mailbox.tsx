@@ -66,7 +66,7 @@ export function Mailbox() {
   const [composing, setComposing] = useState(false);
   const list = useQuery({ queryKey: ['messages', box], queryFn: () => api<Msg[]>(`/messages?box=${box}`) });
   return <>
-    <Topbar title="Mailbox" sub="Secure messages stay inside Hearth" actions={<button className="btn primary" id="compose" onClick={() => setComposing(true)}><Icon name="plus" /> New message</button>} />
+    <Topbar title="Mailbox" sub="Secure messages stay inside Swift" actions={<button className="btn primary" id="compose" onClick={() => setComposing(true)}><Icon name="plus" /> New message</button>} />
     <div className="tabs"><Link to="/mailbox" aria-current={box === 'inbox' ? 'page' : undefined}>Inbox</Link><Link to="/mailbox?box=sent" aria-current={box === 'sent' ? 'page' : undefined}>Sent</Link></div>
     <div className={`panel mail ${openId ? 'reading' : ''}`}>
       <div className="list">{list.data?.length ? <ul>{list.data.map((m) => {

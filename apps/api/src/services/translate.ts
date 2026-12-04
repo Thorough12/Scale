@@ -1,6 +1,6 @@
 // Translation provider adapters. Use a provider that signs a BAA (e.g. Google Cloud Translation),
 // or self-host LibreTranslate so message text never leaves your infrastructure.
-import { LANGUAGES } from '@hearth/shared';
+import { LANGUAGES } from '@swift/shared';
 import { config } from '../config.js';
 import { httpError } from '../lib/errors.js';
 

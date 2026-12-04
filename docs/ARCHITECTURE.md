@@ -16,7 +16,7 @@ flowchart LR
 ```
 
 - **Stateless API.** Sessions live in PostgreSQL, and rate limits and live-event fan-out live in Redis. Any number of API instances can run behind the load balancer.
-- **Live updates.** Each browser holds one Server-Sent Events stream (`/api/events`). Any process, API or worker, publishes events to Redis channel `hearth:user:<id>`, and every API instance forwards them to its own connected browsers. The React app uses these events to refresh the affected TanStack Query caches.
+- **Live updates.** Each browser holds one Server-Sent Events stream (`/api/events`). Any process, API or worker, publishes events to Redis channel `swift:user:<id>`, and every API instance forwards them to its own connected browsers. The React app uses these events to refresh the affected TanStack Query caches.
 - **Worker.** The worker runs ring timeouts as BullMQ delayed jobs, which survive restarts, and handles outbound SMS and voice calls with retries. A sweep every 30 seconds closes calls that are stuck ringing and restarts call-outs that have stalled, in case Redis loses data.
 
 ## Call-out cascade

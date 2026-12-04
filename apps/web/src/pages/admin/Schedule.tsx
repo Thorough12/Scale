@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import type { Campaign, Shift } from '@hearth/shared';
+import type { Campaign, Shift } from '@swift/shared';
 import { api } from '../../lib/api';
 import { Icon } from '../../lib/icons';
 import { addDays, dayKey, fmtDay, fmtRange, fullName, mondayOf, shortTime, STATUS_LABEL } from '../../lib/format';

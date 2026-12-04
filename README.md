@@ -1,6 +1,6 @@
-# Hearth: home care scheduling, dispatch and secure messaging
+# Swift: home care scheduling, dispatch and secure messaging
 
-Hearth is a web app for home care agencies. Agency staff, aides and clients each sign in to their own view of the same agency.
+Swift is a web app for home care agencies. Agency staff, aides and clients each sign in to their own view of the same agency.
 
 - **Agency staff** use a weekly coverage board. They can create shifts (including weekly repeats), assign and reassign aides (ranked by distance, with double-booking blocked), cancel shifts, and approve or decline client requests. They can watch call-outs live, manage client and aide accounts with full demographics and photos, and review a tamper-evident access log.
 - **Aides** see their shifts and can call off a shift. They can see and claim open shifts within 10 miles, answer "Can you cover a shift?" calls, and message the agency and their clients.
@@ -9,7 +9,7 @@ Hearth is a web app for home care agencies. Agency staff, aides and clients each
 ### When a caregiver calls off
 1. The shift reopens, and the client and agency are notified immediately.
 2. Every free, active aide within **10 miles** of the client gets an in-app alert and a text message.
-3. Hearth then **calls aides one at a time, nearest first**. Each aide gets a ringing screen in the app, and a real phone call ("press 1 to accept") when Twilio is configured. If an aide declines, doesn't answer, or becomes busy, the next aide is called.
+3. Swift then **calls aides one at a time, nearest first**. Each aide gets a ringing screen in the app, and a real phone call ("press 1 to accept") when Twilio is configured. If an aide declines, doesn't answer, or becomes busy, the next aide is called.
 4. The first aide to accept is assigned, and all other calls stop. If no one accepts, the agency is told to assign the shift by hand.
 
 New open shifts and approved client requests are announced the same way.
@@ -48,8 +48,8 @@ Requires Node.js 22+, PostgreSQL 14+ and Redis 6+. If you have Docker, the easie
 
 ```bash
 npm install
-npm run build -w @hearth/shared
-createdb hearth                      # or point DATABASE_URL at your database
+npm run build -w @swift/shared
+createdb swift                      # or point DATABASE_URL at your database
 npm run db:seed                      # migrations + demo agency (wipes the database)
 npm run dev                          # API :4000, worker, web :5173
 ```
@@ -73,7 +73,7 @@ This starts PostgreSQL, Redis, a one-off migration job, the API, the worker, and
 ## Tests
 
 ```bash
-createdb hearth_test
+createdb swift_test
 npm test
 ```
 
