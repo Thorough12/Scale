@@ -25,6 +25,11 @@ concurrency: { group: deploy-aws, cancel-in-progress: false }
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Every CDK command loads the stack, so the settings are available to all steps.
+    env:
+      SWIFT_AGENCY_NAME: ${{ inputs.agency_name }}
+      SWIFT_ADMIN_EMAIL: ${{ inputs.admin_email }}
+      SWIFT_TIMEZONE: ${{ inputs.timezone }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,9 +48,7 @@ jobs:
         run: npx cdk bootstrap
       - name: Deploy
         working-directory: infra
-        run: >
-          npx cdk deploy --require-approval never --outputs-file outputs.json
-          -c agencyName="${{ inputs.agency_name }}" -c adminEmail="${{ inputs.admin_email }}" -c timezone="${{ inputs.timezone }}"
+        run: npx cdk deploy --require-approval never --outputs-file outputs.json
       - name: Summary
         working-directory: infra
         run: |
