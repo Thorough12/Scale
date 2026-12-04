@@ -25,6 +25,8 @@ The infrastructure code is in [`infra/lib/swift-stack.ts`](../infra/lib/swift-st
    - `AWS_ROLE_ARN`: the RoleArn from step 2
    - `AWS_REGION`: for example `us-east-1`
 
+If the deploy fails at **configure-aws-credentials** with *Not authorized to perform sts:AssumeRoleWithWebIdentity*, the role's GitHub identity doesn't match. Open the failed run and look at the **Show the GitHub identity** step. Copy the owner and repository parts of `sub` exactly, including any `@id` and capital letters, into the `swift-github-access` stack's parameters (**Update stack** → **Use existing template**).
+
 ## Deploy
 
 On GitHub, go to **Actions** → **Deploy to AWS** → **Run workflow**. Enter your agency's name, the first admin's email, and the time zone.

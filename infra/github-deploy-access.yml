@@ -6,12 +6,17 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: GitHub Actions deploy access for Swift (OpenID Connect, no long-lived keys)
 
 Parameters:
+  # GitHub now puts permanent IDs in the identity it sends to AWS, e.g.
+  #   repo:Thorough12@269490991/Scale@1482581986:ref:refs/heads/main
+  # The "Show the GitHub identity" step of the Deploy to AWS workflow prints the exact value.
   GitHubOwner:
     Type: String
-    Default: Thorough12
+    Default: Thorough12@269490991
+    Description: Owner as it appears in GitHub's OIDC subject (name@id), case-sensitive
   GitHubRepo:
     Type: String
-    Default: scale
+    Default: Scale@1482581986
+    Description: Repository as it appears in GitHub's OIDC subject (name@id), case-sensitive
   CreateOidcProvider:
     Type: String
     AllowedValues: ['true', 'false']
