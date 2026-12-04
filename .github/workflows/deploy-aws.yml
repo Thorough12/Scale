@@ -1,0 +1,60 @@
+name: Deploy to AWS
+# Run from GitHub: Actions → "Deploy to AWS" → Run workflow.
+# Needs repository variables AWS_ROLE_ARN (from infra/github-deploy-access.yml) and AWS_REGION.
+on:
+  workflow_dispatch:
+    inputs:
+      agency_name:
+        description: Agency name shown in the app
+        required: true
+        default: My Home Care Agency
+      admin_email:
+        description: Email for the first admin account
+        required: true
+      timezone:
+        description: Agency time zone
+        required: true
+        default: America/New_York
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: { group: deploy-aws, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+      - name: Prepare the account for CDK (safe to repeat)
+        working-directory: infra
+        run: npx cdk bootstrap
+      - name: Deploy
+        working-directory: infra
+        run: >
+          npx cdk deploy --require-approval never --outputs-file outputs.json
+          -c agencyName="${{ inputs.agency_name }}" -c adminEmail="${{ inputs.admin_email }}" -c timezone="${{ inputs.timezone }}"
+      - name: Summary
+        working-directory: infra
+        run: |
+          node -e '
+            const o = Object.values(require("./outputs.json"))[0];
+            const lines = [
+              "## Swift is deployed",
+              "",
+              `**Open:** ${o.AppUrl}`,
+              `**First admin email:** ${o.FirstAdminEmail}`,
+              `**Temporary password:** AWS console → Secrets Manager → \`${o.FirstAdminPasswordSecret}\` → Retrieve secret value`,
+              "",
+              "You will be asked to set a new password and turn on two-step verification at first sign-in.",
+            ];
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            console.log(lines.join("\n"));'

@@ -13,12 +13,24 @@ const schema = z.object({
   LOG_LEVEL: z.string().default('info'),
 
   DATABASE_URL: z.string().default('postgresql://postgres@localhost:5432/swift'),
+  // Alternative to DATABASE_URL (used on AWS, where the password is injected from Secrets Manager)
+  DB_HOST: z.string().optional(), DB_PORT: z.coerce.number().default(5432), DB_NAME: z.string().default('swift'),
+  DB_USER: z.string().optional(), DB_PASSWORD: z.string().optional(),
+  DB_CA_FILE: z.string().optional(), // CA bundle for verifying the database's TLS certificate (e.g. Amazon RDS)
   REDIS_URL: z.string().default('redis://localhost:6379'),
+  REDIS_HOST: z.string().optional(), REDIS_PORT: z.coerce.number().default(6379), REDIS_AUTH_TOKEN: z.string().optional(),
   UPLOAD_DIR: z.string().default('./data/uploads'),
 
   // Keyring for PHI field encryption: "v1:<base64 32 bytes>,v2:<base64>"; PHI_ACTIVE_KEY selects the key for new writes.
   PHI_KEYS: z.string().optional(),
   PHI_ACTIVE_KEY: z.string().default('v1'),
+  // Alternative to PHI_KEYS: a long random passphrase from a secrets manager; key v1 = SHA-256(passphrase)
+  PHI_KEY_PASSPHRASE: z.string().min(32).optional(),
+
+  // First-run setup: creates the agency and its first admin when the database has no users
+  BOOTSTRAP_AGENCY_NAME: z.string().optional(),
+  BOOTSTRAP_ADMIN_EMAIL: z.string().email().optional(),
+  BOOTSTRAP_ADMIN_PASSWORD: z.string().optional(),
 
   SESSION_IDLE_MINUTES: z.coerce.number().default(15),
   SESSION_ABSOLUTE_HOURS: z.coerce.number().default(12),
@@ -51,10 +63,19 @@ if (!parsed.success) {
   console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
   process.exit(1);
 }
-export const config = { ...parsed.data, IS_PROD: parsed.data.NODE_ENV === 'production' };
+const d = parsed.data;
+export const config = {
+  ...d,
+  IS_PROD: d.NODE_ENV === 'production',
+  DATABASE_URL: d.DB_HOST
+    ? `postgresql://${encodeURIComponent(d.DB_USER ?? '')}:${encodeURIComponent(d.DB_PASSWORD ?? '')}@${d.DB_HOST}:${d.DB_PORT}/${d.DB_NAME}`
+    : d.DATABASE_URL,
+  REDIS_URL: d.REDIS_HOST
+    ? `rediss://${d.REDIS_AUTH_TOKEN ? `:${encodeURIComponent(d.REDIS_AUTH_TOKEN)}@` : ''}${d.REDIS_HOST}:${d.REDIS_PORT}`
+    : d.REDIS_URL,
+};
 
 if (config.IS_PROD) {
-  const missing = (['PHI_KEYS'] as const).filter((k) => !config[k]);
-  if (missing.length) { console.error(`Missing required production settings: ${missing.join(', ')}`); process.exit(1); }
+  if (!config.PHI_KEYS && !config.PHI_KEY_PASSPHRASE) { console.error('Missing required production setting: PHI_KEYS or PHI_KEY_PASSPHRASE'); process.exit(1); }
   if (config.DEMO_LOGINS) config.DEMO_LOGINS = false;
 }

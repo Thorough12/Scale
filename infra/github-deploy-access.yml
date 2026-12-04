@@ -1,0 +1,56 @@
+# One-time setup: lets GitHub Actions in Thorough12/scale deploy Swift to this AWS account
+# without storing any AWS keys. Create it in the AWS console:
+#   CloudFormation → Create stack → Upload a template file → this file.
+# Then copy the "RoleArn" output into the GitHub repository variable AWS_ROLE_ARN.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions deploy access for Swift (OpenID Connect, no long-lived keys)
+
+Parameters:
+  GitHubOwner:
+    Type: String
+    Default: Thorough12
+  GitHubRepo:
+    Type: String
+    Default: scale
+  CreateOidcProvider:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+    Description: Choose false if this AWS account already has the token.actions.githubusercontent.com identity provider.
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateOidcProvider, 'true']
+
+Resources:
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: swift-github-deploy
+      Description: Assumed only by GitHub Actions running on the main branch of the Swift repository
+      MaxSessionDuration: 7200
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubOwner}/${GitHubRepo}:ref:refs/heads/main
+      # CDK deploys create VPCs, databases, IAM roles and more. Narrow this after the first deploy if you prefer.
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AdministratorAccess
+
+Outputs:
+  RoleArn:
+    Description: Put this in the GitHub repository variable AWS_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn

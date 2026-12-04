@@ -39,7 +39,8 @@ apps/
 packages/
   shared/         types, constants and Zod schemas used by both apps
 deploy/           nginx config
-docs/             ARCHITECTURE.md, HIPAA.md, API.md
+infra/            AWS CDK stack + GitHub deploy access template
+docs/             ARCHITECTURE.md, HIPAA.md, API.md, DEPLOY-AWS.md
 ```
 
 ## Run it locally
@@ -60,6 +61,14 @@ Open http://localhost:5173. All demo accounts use the password `CareTeam!2026`:
 - Clients: `walter.green@example.com`, `ana.rodriguez@example.com`, …
 
 To see a call-off end to end, open three browser profiles: the admin on **Today**, Maria on **My shifts**, and Lin. Call off Maria's visit with Ana Rodríguez. Lin's screen rings, and the admin's call ladder updates live.
+
+## Deploy to AWS
+
+See [docs/DEPLOY-AWS.md](docs/DEPLOY-AWS.md). Setup is one CloudFormation template and two GitHub variables. After that, every deploy is one click on **Actions → Deploy to AWS**. The stack uses ECS Fargate, RDS PostgreSQL, ElastiCache Redis, EFS and CloudFront, defined in `infra/` with AWS CDK.
+
+## Demo build
+
+`npm run build:demo -w @swift/web` builds a static copy of the web app that runs against a sample backend inside the browser. It has demo logins and sample data, and is useful for showing the product. Don't put real patient information into it.
 
 ## Run with Docker
 

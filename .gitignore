@@ -7,3 +7,5 @@ data-test/
 .DS_Store
 dump.rdb
 dist-demo/
+infra/cdk.out/
+infra/outputs.json

@@ -11,6 +11,8 @@ COPY apps/web apps/web
 RUN npm run build -w @swift/shared && npm run build -w @swift/web
 
 FROM nginx:1.27-alpine
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+# The official nginx image fills ${API_UPSTREAM} from the environment at start-up.
+ENV API_UPSTREAM=api:4000
+COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080

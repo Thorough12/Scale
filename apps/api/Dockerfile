@@ -14,6 +14,8 @@ RUN npm run build -w @swift/shared && npm run build -w @swift/api && npm prune -
 FROM node:22-alpine
 ENV NODE_ENV=production UPLOAD_DIR=/data/uploads
 RUN apk add --no-cache tini && mkdir -p /data/uploads && chown -R node:node /data
+# Amazon RDS certificate authorities, so the API can verify the database's TLS certificate (DB_CA_FILE)
+ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds-global-bundle.pem
 WORKDIR /app
 COPY --from=build --chown=node:node /app/node_modules node_modules
 COPY --from=build --chown=node:node /app/packages/shared/package.json packages/shared/package.json

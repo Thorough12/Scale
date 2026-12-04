@@ -7,6 +7,10 @@ import { config } from '../config.js';
 
 function loadKeyring(): Map<string, Buffer> {
   let spec = config.PHI_KEYS;
+  if (!spec && config.PHI_KEY_PASSPHRASE) {
+    // A high-entropy passphrase from Secrets Manager becomes key v1.
+    return new Map([['v1', crypto.createHash('sha256').update(config.PHI_KEY_PASSPHRASE).digest()]]);
+  }
   if (!spec) {
     // Development only: generate a local key file. Production refuses to start without PHI_KEYS.
     const file = path.resolve(config.UPLOAD_DIR, '..', '.dev-phi-key');

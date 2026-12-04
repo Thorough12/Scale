@@ -4,7 +4,8 @@
   "description": "Swift: home care scheduling, dispatch and secure messaging",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "infra"
   ],
   "engines": {
     "node": ">=20.11"
