@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError, setCsrf, post } from './lib/api';
+import { api, ApiError, setCsrf, post, DEMO } from './lib/api';
 import { Icon, type IconName } from './lib/icons';
 import { fullName, ROLE_LABEL } from './lib/format';
 import { SessionCtx, useSession, type Session } from './hooks/session';
@@ -25,6 +25,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [state, setState] = useState<{ loading: boolean; message?: string; mfa?: boolean }>({ loading: true });
   const qc = useQueryClient();
+  const navigate = useNavigate();
 
   const signOut = useCallback(async (message?: string) => {
     await post('/auth/logout').catch(() => {});
@@ -52,7 +53,8 @@ export function App() {
   }, [session, qc]);
 
   if (state.loading) return <div className="full-center">Loading…</div>;
-  if (!session) return <Login message={state.message} mfaStep={state.mfa} onSignedIn={() => boot()} />;
+  // In the demo, switching people should start on the new person's home page.
+  if (!session) return <Login message={state.message} mfaStep={state.mfa} onSignedIn={() => { if (DEMO) navigate('/'); void boot(); }} />;
   return <SessionCtx.Provider value={session}><Shell /></SessionCtx.Provider>;
 }
 
@@ -83,7 +85,7 @@ function Shell() {
   const home = me.role === 'admin' ? '/today' : '/schedule';
   return <div className="shell">
     <aside className={`rail ${menu ? 'open' : ''}`} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false); }}>
-      <div className="brand"><img src="/icon.svg" width={28} height={28} alt="" /> Swift</div>
+      <div className="brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} width={28} height={28} alt="" /> Swift</div>
       <div className="agency">{s.agency.name}</div>
       <nav aria-label="Main">{NAV[me.role]!.map(([to, label, ic]) => <NavLink key={to} to={to} aria-current={undefined}>
         {({ isActive }) => <span className="navlink" data-active={isActive}><Icon name={ic} /><span>{label}</span>
@@ -96,6 +98,7 @@ function Shell() {
     <div>
       <div className="mobile-bar"><button className="btn ghost sm" onClick={() => setMenu((m) => !m)} aria-label="Open menu"><Icon name="menu" /></button><b>Swift</b></div>
       <main id="main" tabIndex={-1}>
+        {DEMO && <div className="demo-banner" role="note"><b>Demo with sample data.</b> Everything resets when you reload. Don't enter real patient information.</div>}
         <Routes>
           <Route path="/" element={<Navigate to={home} replace />} />
           <Route path="/schedule" element={me.role === 'admin' ? <Schedule /> : <Agenda />} />

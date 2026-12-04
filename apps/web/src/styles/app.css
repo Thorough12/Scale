@@ -421,3 +421,6 @@ dialog.call::backdrop { background: rgba(20,27,45,.75); }
 .rows li.clickable:focus-visible { outline-offset: -3px; }
 a.btn { color: inherit; }
 a.btn.primary { color: #fff; }
+
+/* Demo build notice */
+.demo-banner { background: var(--iris-tint); color: #2f2766; border-radius: var(--r-md); padding: 10px 14px; margin-bottom: var(--s4); font-size: var(--t-sm); }

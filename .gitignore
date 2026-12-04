@@ -6,3 +6,4 @@ data-test/
 *.log
 .DS_Store
 dump.rdb
+dist-demo/

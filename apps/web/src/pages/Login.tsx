@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { api, post, setCsrf } from '../lib/api';
+import { api, post, setCsrf, DEMO } from '../lib/api';
 import { Icon } from '../lib/icons';
 
 type Demo = { password: string; accounts: { role: string; email: string; name: string }[] };
@@ -33,7 +33,7 @@ export function Login({ message, mfaStep, onSignedIn }: { message?: string; mfaS
 
   return <div className="login">
     <section className="login-side" aria-hidden="true">
-      <div className="brand"><img src="/icon.svg" width={32} height={32} alt="" /> Swift</div>
+      <div className="brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} width={32} height={32} alt="" /> Swift</div>
       <div>
         <h1>Every visit covered, even when plans change.</h1>
         <div className="ladder-art">
@@ -48,6 +48,7 @@ export function Login({ message, mfaStep, onSignedIn }: { message?: string; mfaS
     <section className="login-main"><div className="login-card">
       {step === 'password' ? <>
         <h2>Sign in</h2><p className="muted">Use the email your agency registered for you.</p>
+        {DEMO && <div className="demo-banner" role="note"><b>This is a demo with sample data.</b> Open “Try a demo account” below, or sign in with admin@brightwater.care and the password CareTeam!2026. Don't enter real patient information.</div>}
         <form onSubmit={signIn} noValidate>
           {error && <div className="error-box" role="alert">{error}</div>}
           <label className="field">Email<input type="email" name="email" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} /></label>

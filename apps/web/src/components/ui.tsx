@@ -4,11 +4,13 @@ import { createPortal } from 'react-dom';
 import type { ShiftStatus } from '@swift/shared';
 import { Icon } from '../lib/icons';
 import { STATUS_LABEL } from '../lib/format';
+import { photoSrc } from '../lib/api';
 
 type P = { id?: number; first_name: string; last_name: string; has_photo?: boolean } | null | undefined;
 export function Avatar({ u, size = '' }: { u: P; size?: '' | 'sm' | 'lg' }) {
   if (!u) return null;
-  if (u.has_photo && u.id) return <img className={`avatar ${size}`} src={`/api/users/${u.id}/photo`} alt="" />;
+  const src = u.has_photo && u.id ? photoSrc(u.id) : undefined;
+  if (src) return <img className={`avatar ${size}`} src={src} alt="" />;
   const initials = `${u.first_name?.[0] ?? '?'}${u.last_name?.[0] ?? ''}`.toUpperCase();
   return <span className={`avatar ${size} c${((u.id ?? 0) % 5) + 1}`} aria-hidden="true">{initials}</span>;
 }
