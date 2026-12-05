@@ -73,7 +73,10 @@ export async function publicShiftSummary(shift: ShiftRow, aide?: { lat: number |
 export async function broadcastOpenShift(shift: ShiftRow, reason: 'calloff' | 'new', { excludeIds = [] as number[] } = {}) {
   const aides = (await rankAides(shift, { excludeIds })).filter((a) => !a.conflict);
   const when = fmtWhen(shift);
-  const [c] = await db.select({ city: users.city }).from(users).where(eq(users.id, shift.clientId));
+  const [c] = await db.select({ city: users.city, agencyId: users.agencyId }).from(users).where(eq(users.id, shift.clientId));
+  const [agency] = c ? await db.select({ name: schema.agencies.name }).from(schema.agencies).where(eq(schema.agencies.id, c.agencyId)) : [];
+  // Carriers require the sender's name and opt-out wording; no client details ever go in a text.
+  const sms = `${agency?.name ?? 'Swift'}: ${reason === 'calloff' ? 'Coverage needed' : 'New case'} near you, ${when}. Open Swift to view and claim. Reply STOP to opt out.`;
   await Promise.all(aides.map(async (a) => {
     const d = round1(a.distanceMi);
     await notify(a.id, {
@@ -81,7 +84,7 @@ export async function broadcastOpenShift(shift: ShiftRow, reason: 'calloff' | 'n
       body: `${shift.careType} · ${when} · ${c?.city ?? ''}`, link: `/open-shifts?shift=${shift.id}`,
     });
     publish(a.id, 'open_shifts_changed', {});
-    await queueSms(a.id, `${reason === 'calloff' ? 'Coverage needed' : 'New case'} near you: ${when}. Open Swift to view and claim.`);
+    await queueSms(a.id, sms);
   }));
   return aides.length;
 }
