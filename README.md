@@ -22,7 +22,7 @@ New open shifts and approved client requests are announced the same way.
 | API | **Node.js 22** + **Express 5** + **TypeScript**, **Zod** validation (schemas shared with the frontend), pino structured logging with PHI redaction |
 | Database | **PostgreSQL 16** with **Drizzle ORM** and SQL migrations |
 | Jobs & real-time | **Redis 7** + **BullMQ** (call-out ring timers, SMS/voice with retries), Redis pub/sub to fan out live events across API instances |
-| Integrations | **Twilio** (SMS + voice IVR), **Google Cloud Translation / DeepL / LibreTranslate** (16 languages), **US Census or Google geocoding** |
+| Integrations | **AWS End User Messaging** or **Twilio** (SMS), **Twilio** (voice IVR), **Amazon Translate / Google Cloud Translation / DeepL / LibreTranslate** (16 languages), **US Census or Google geocoding** |
 | Security | AES-256-GCM field encryption with key rotation, bcrypt, TOTP two-step verification, server-side sessions, CSRF tokens, Redis-backed rate limits, strict CSP, hash-chained audit log |
 | Delivery | Docker images (API/worker and nginx web), Docker Compose, GitHub Actions CI |
 | Tests | **Vitest** + Supertest integration tests against real PostgreSQL and Redis |
@@ -104,7 +104,7 @@ CI runs typecheck, tests, the web build, `npm audit` and both Docker builds on e
 
 ## Configuration
 
-See [`.env.example`](.env.example). The production essentials are `PHI_KEYS`, `DATABASE_URL` (TLS), `REDIS_URL` (TLS and password), `PUBLIC_URL` and `REQUIRE_MFA_FOR_ADMINS=true`. To enable phone call-outs, add Twilio credentials. To enable message translation, add a translation provider.
+See [`.env.example`](.env.example). The production essentials are `PHI_KEYS`, `DATABASE_URL` (TLS), `REDIS_URL` (TLS and password), `PUBLIC_URL` and `REQUIRE_MFA_FOR_ADMINS=true`. To enable text alerts, set `AWS_SMS_FROM` (AWS End User Messaging) or Twilio credentials; phone call-outs need Twilio. To enable message translation, set `TRANSLATE_PROVIDER` (`aws` for Amazon Translate).
 
 ## Compliance
 

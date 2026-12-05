@@ -32,7 +32,7 @@ Swift stores electronic protected health information (ePHI): demographics, diagn
 - Errors never echo internal details.
 
 ## What the agency must do (not solvable in code)
-1. **Business Associate Agreements** with the cloud host (AWS, Azure or GCP), Twilio, the translation provider (Google Cloud and DeepL offer them, or self-host LibreTranslate), and any email or backup vendor.
+1. **Business Associate Agreements** with the cloud host (AWS, Azure or GCP; the AWS BAA covers Amazon Translate and AWS End User Messaging SMS), Twilio if used (Security or Enterprise Edition), the translation provider if not Amazon Translate (Google Cloud and DeepL offer BAAs, or self-host LibreTranslate), and any email or backup vendor.
 2. **Risk analysis and risk management plan** (§164.308(a)(1)), repeated at least once a year.
 3. **Written policies and workforce training.** This covers access, sanctions, incident response, contingency planning and device use.
 4. **Infrastructure:**

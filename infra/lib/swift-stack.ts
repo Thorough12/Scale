@@ -16,6 +16,7 @@ import * as elasticache from 'aws-cdk-lib/aws-elasticache';
 import * as efs from 'aws-cdk-lib/aws-efs';
 import * as sm from 'aws-cdk-lib/aws-secretsmanager';
 import * as logs from 'aws-cdk-lib/aws-logs';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
@@ -85,14 +86,12 @@ export class SwiftStack extends cdk.Stack {
     });
     // Optional integrations. Fill in from the Secrets Manager console, then restart the services.
     const integrations = new sm.Secret(this, 'Integrations', {
-      description: 'Swift: Twilio and translation settings (edit in the console, then redeploy or restart services)',
+      description: 'Swift: text-message and phone settings. AWS_SMS_FROM = your registered AWS End User Messaging number. Edit in the console, then restart the services.',
       secretObjectValue: {
+        AWS_SMS_FROM: cdk.SecretValue.unsafePlainText(''),
         TWILIO_ACCOUNT_SID: cdk.SecretValue.unsafePlainText(''),
         TWILIO_AUTH_TOKEN: cdk.SecretValue.unsafePlainText(''),
         TWILIO_FROM_NUMBER: cdk.SecretValue.unsafePlainText(''),
-        TRANSLATE_PROVIDER: cdk.SecretValue.unsafePlainText('none'),
-        GOOGLE_TRANSLATE_API_KEY: cdk.SecretValue.unsafePlainText(''),
-        DEEPL_API_KEY: cdk.SecretValue.unsafePlainText(''),
       },
       removalPolicy: keep,
     });
@@ -186,13 +185,15 @@ export class SwiftStack extends cdk.Stack {
       DB_HOST: db.dbInstanceEndpointAddress, DB_PORT: db.dbInstanceEndpointPort, DB_NAME: 'swift', DB_CA_FILE: '/etc/ssl/rds-global-bundle.pem',
       REDIS_HOST: redis.attrPrimaryEndPointAddress, REDIS_PORT: '6379',
       UPLOAD_DIR: '/data/uploads', REQUIRE_MFA_FOR_ADMINS: 'true', GEOCODER: 'census', DEMO_LOGINS: 'false',
+      // Amazon Translate and AWS End User Messaging are HIPAA-eligible under the AWS BAA.
+      AWS_REGION: this.region, TRANSLATE_PROVIDER: 'aws', SMS_PROVIDER: 'auto',
     };
     const secrets: Record<string, ecs.Secret> = {
       DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
       DB_PASSWORD: ecs.Secret.fromSecretsManager(db.secret!, 'password'),
       REDIS_AUTH_TOKEN: ecs.Secret.fromSecretsManager(redisToken, 'token'),
       PHI_KEY_PASSPHRASE: ecs.Secret.fromSecretsManager(phiKey, 'passphrase'),
-      ...Object.fromEntries(['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER', 'TRANSLATE_PROVIDER', 'GOOGLE_TRANSLATE_API_KEY', 'DEEPL_API_KEY']
+      ...Object.fromEntries(['AWS_SMS_FROM', 'TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER']
         .map((k) => [k, ecs.Secret.fromSecretsManager(integrations, k)])),
     };
     const uploadsVolume: ecs.Volume = {
@@ -208,6 +209,8 @@ export class SwiftStack extends cdk.Stack {
     });
     apiContainer.addMountPoints({ containerPath: '/data/uploads', sourceVolume: 'uploads', readOnly: false });
     uploads.grant(apiTask.taskRole, 'elasticfilesystem:ClientMount', 'elasticfilesystem:ClientWrite');
+    // Message translation (Comprehend detects the source language when it isn't given)
+    apiTask.addToTaskRolePolicy(new iam.PolicyStatement({ actions: ['translate:TranslateText', 'comprehend:DetectDominantLanguage'], resources: ['*'] }));
     const api = new ecs.FargateService(this, 'Api', {
       cluster, taskDefinition: apiTask, desiredCount: 2, assignPublicIp: true, vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
       securityGroups: [tasksSg], circuitBreaker: { rollback: true }, minHealthyPercent: 50, healthCheckGracePeriod: cdk.Duration.seconds(120),
@@ -221,6 +224,8 @@ export class SwiftStack extends cdk.Stack {
       secrets: { ...secrets, BOOTSTRAP_ADMIN_PASSWORD: ecs.Secret.fromSecretsManager(adminLogin, 'password') },
       logging: ecs.LogDrivers.awsLogs({ logGroup, streamPrefix: 'worker' }),
     });
+    // Shift alerts by text message
+    workerTask.addToTaskRolePolicy(new iam.PolicyStatement({ actions: ['sms-voice:SendTextMessage'], resources: ['*'] }));
     new ecs.FargateService(this, 'Worker', {
       cluster, taskDefinition: workerTask, desiredCount: 1, assignPublicIp: true, vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
       securityGroups: [tasksSg], circuitBreaker: { rollback: true }, minHealthyPercent: 0,
@@ -255,7 +260,7 @@ export class SwiftStack extends cdk.Stack {
       value: adminLogin.secretName,
       description: 'Secrets Manager → this secret → "Retrieve secret value" shows the temporary password',
     });
-    new cdk.CfnOutput(this, 'IntegrationsSecret', { value: integrations.secretName, description: 'Add Twilio and translation keys here' });
+    new cdk.CfnOutput(this, 'IntegrationsSecret', { value: integrations.secretName, description: 'Put your AWS text-message number (AWS_SMS_FROM) here, or Twilio keys' });
     new cdk.CfnOutput(this, 'LogGroup', { value: logGroup.logGroupName });
   }
 }

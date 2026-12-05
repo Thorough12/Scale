@@ -1,5 +1,6 @@
-// Translation provider adapters. Use a provider that signs a BAA (e.g. Google Cloud Translation),
-// or self-host LibreTranslate so message text never leaves your infrastructure.
+// Translation provider adapters. Use a provider covered by a BAA: Amazon Translate is HIPAA-eligible
+// under the AWS BAA, or self-host LibreTranslate so message text never leaves your infrastructure.
+import { TranslateClient, TranslateTextCommand } from '@aws-sdk/client-translate';
 import { LANGUAGES } from '@swift/shared';
 import { config } from '../config.js';
 import { httpError } from '../lib/errors.js';
@@ -7,9 +8,28 @@ import { httpError } from '../lib/errors.js';
 export const translationEnabled = () => config.TRANSLATE_PROVIDER !== 'none';
 export { LANGUAGES };
 
+let awsTranslate: TranslateClient | undefined;
+/** Exposed for tests. */
+export function awsTranslateClient() {
+  awsTranslate ??= new TranslateClient({ region: config.AWS_REGION, maxAttempts: 3 });
+  return awsTranslate;
+}
+
 export async function translate(text: string, target: string, source?: string): Promise<{ text: string; detected?: string; provider: string }> {
   const p = config.TRANSLATE_PROVIDER;
   const opts = { signal: AbortSignal.timeout(10000) };
+  if (p === 'aws') {
+    try {
+      const r = await awsTranslateClient().send(new TranslateTextCommand({
+        Text: text, SourceLanguageCode: source ?? 'auto', TargetLanguageCode: target,
+      }), { abortSignal: AbortSignal.timeout(10000) });
+      return { text: r.TranslatedText ?? '', detected: r.SourceLanguageCode ?? source, provider: 'Amazon Translate' };
+    } catch (err: any) {
+      if (err?.name === 'UnsupportedLanguagePairException') throw httpError(422, 'That language pair is not supported for translation.');
+      if (err?.name === 'DetectedLanguageLowConfidenceException') throw httpError(422, 'Could not tell what language this is. Try a longer message.');
+      throw httpError(502, 'Translation failed. Please try again.');
+    }
+  }
   if (p === 'google' && config.GOOGLE_TRANSLATE_API_KEY) {
     const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${config.GOOGLE_TRANSLATE_API_KEY}`, {
       ...opts, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text, target, ...(source ? { source } : {}), format: 'text' }),

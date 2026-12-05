@@ -15,7 +15,7 @@ import { parse, idParam } from '../middleware/validate.js';
 import { requireAuth, requireRole } from '../middleware/session.js';
 import { publish } from '../realtime/bus.js';
 import { notify } from '../services/notify.js';
-import { twilioEnabled } from '../services/telephony.js';
+import { twilioEnabled, smsProvider } from '../services/telephony.js';
 import * as D from '../services/dispatch.js';
 import type { SessionUser } from '../types/express.js';
 
@@ -64,7 +64,7 @@ router.get('/', async (req, res) => {
   res.json(rows.map((r) => present(r, me)));
 });
 
-router.get('/meta', (_req, res) => res.json({ careTypes: CARE_TYPES, radiusMiles: config.DISPATCH_RADIUS_MILES, ringSeconds: config.CALL_RING_SECONDS, twilio: twilioEnabled() }));
+router.get('/meta', (_req, res) => res.json({ careTypes: CARE_TYPES, radiusMiles: config.DISPATCH_RADIUS_MILES, ringSeconds: config.CALL_RING_SECONDS, twilio: twilioEnabled(), texting: smsProvider() !== null }));
 
 router.get('/open', async (req, res) => {
   const me = req.user!;

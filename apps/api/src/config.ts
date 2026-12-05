@@ -46,7 +46,14 @@ const schema = z.object({
   TWILIO_AUTH_TOKEN: z.string().optional(),
   TWILIO_FROM_NUMBER: z.string().optional(),
 
-  TRANSLATE_PROVIDER: z.enum(['google', 'deepl', 'libretranslate', 'none']).default('none'),
+  // Text messages: 'auto' uses AWS End User Messaging when AWS_SMS_FROM is set, otherwise Twilio when configured.
+  SMS_PROVIDER: z.enum(['auto', 'aws', 'twilio', 'none']).default('auto'),
+  // AWS End User Messaging sending identity: a registered phone number (+15551234567), its ID, or its ARN.
+  AWS_SMS_FROM: z.string().optional(),
+  AWS_SMS_CONFIGURATION_SET: z.string().optional(),
+  AWS_REGION: z.string().optional(),
+
+  TRANSLATE_PROVIDER: z.enum(['aws', 'google', 'deepl', 'libretranslate', 'none']).default('none'),
   GOOGLE_TRANSLATE_API_KEY: z.string().optional(),
   DEEPL_API_KEY: z.string().optional(),
   LIBRETRANSLATE_URL: z.string().optional(),

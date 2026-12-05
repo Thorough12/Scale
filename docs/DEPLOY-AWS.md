@@ -40,13 +40,20 @@ At first sign-in the admin must choose a new password. Turn on two-step verifica
 
 To ship a new version later, run the same workflow again. Your data is kept.
 
-## Turning on phone call-outs and translation
+## Translation, text alerts and phone call-outs
 
-Open **Secrets Manager** → the secret whose name contains `Integrations` → **Retrieve secret value** → **Edit**. Fill in:
-- `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`. Sign Twilio's BAA first.
-- `TRANSLATE_PROVIDER` (`google` or `deepl`) and the matching key. Sign the provider's BAA first.
+**Translation** is on by default and uses Amazon Translate, which is covered by your AWS BAA. Nothing to set up. (Yiddish isn't supported by Amazon Translate; Swift tells the user so.)
 
-Then re-run **Deploy to AWS**, or force a new deployment of the Api and Worker services in the ECS console.
+**Text alerts** use AWS End User Messaging, also covered by your AWS BAA. To turn them on:
+1. In the AWS console, open **AWS End User Messaging SMS** (same region as Swift) → **Phone numbers** → **Request originator**. Choose United States, **Toll-free** (fastest to register) or **10DLC**, message type **Transactional**.
+2. Complete the registration it asks for. Describe the use as: "Shift-coverage alerts to our own employed home care aides, who opt in when hired. Messages contain no patient information." US carriers review this; it can take days to a few weeks.
+3. While you wait, you can test by adding your own phone under **Sandbox** → **Destination phone numbers**. New accounts start in the sandbox; request **production access** in the same console when registration is approved.
+4. Once the number shows **Active**, open **Secrets Manager** → the secret whose name contains `Integrations` → **Retrieve secret value** → **Edit**, and set `AWS_SMS_FROM` to the number (for example `+18885551234`).
+5. In the ECS console, open the cluster → **Worker** service → **Update service** → tick **Force new deployment**.
+
+Aides must have a mobile number in their profile. Texts never include client names or addresses.
+
+**Phone calls** (the automatic voice cascade) need Twilio, and Twilio signs a BAA only on its Security or Enterprise Edition. Once you have that, fill in `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER` in the same secret and force a new deployment of the Api and Worker services. Until then, call-outs ring in the app and go out by text.
 
 ## Using your own domain (recommended)
 
