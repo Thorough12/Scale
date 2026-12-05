@@ -8,6 +8,7 @@ import { useSession } from '../hooks/session';
 import { Avatar, useFail, useToast } from '../components/ui';
 import { Topbar } from '../components/Topbar';
 import { FIELD_LABELS } from './fields';
+import { SmsConsentPanel } from '../components/SmsConsent';
 
 export function Profile() {
   const s = useSession(), me = s.user;
@@ -55,6 +56,7 @@ export function Profile() {
         </div>
         <p className="small muted">To change your name, email, or care details, message the agency.</p>
         <button className="btn primary" type="submit">Save profile</button></form></section>
+      {me.role === 'aide' && !me.must_change_password && <SmsConsentPanel />}
     </div><div className="stack">
       <section className="panel"><header><h2>Password</h2></header><form className="body form-grid" id="pw-form" onSubmit={changePw}>
         <label className="field full">Current password<input type="password" name="current" autoComplete="current-password" required value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></label>

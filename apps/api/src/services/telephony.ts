@@ -26,9 +26,9 @@ export function awsSmsClient() {
   return awsSms;
 }
 
-async function phoneFor(userId: number) {
-  const [u] = await db.select({ phiEnc: schema.users.phiEnc }).from(schema.users).where(eq(schema.users.id, userId));
-  return decryptJSON<Record<string, string>>(u?.phiEnc).phone || null;
+async function contactFor(userId: number) {
+  const [u] = await db.select({ phiEnc: schema.users.phiEnc, smsConsent: schema.users.smsConsent }).from(schema.users).where(eq(schema.users.id, userId));
+  return { phone: decryptJSON<Record<string, string>>(u?.phiEnc).phone || null, smsConsent: u?.smsConsent ?? null };
 }
 
 async function twilio(path: string, params: Record<string, string>) {
@@ -54,7 +54,10 @@ export function toE164(phone: string): string | null {
 export async function sendSms(userId: number, text: string) {
   const provider = smsProvider();
   if (!provider) return { simulated: true as const };
-  const raw = await phoneFor(userId); if (!raw) return { skipped: 'no phone' };
+  const { phone: raw, smsConsent } = await contactFor(userId);
+  // Carriers and the TCPA require recorded opt-in before any text is sent.
+  if (smsConsent !== 'granted') return { skipped: 'no consent' };
+  if (!raw) return { skipped: 'no phone' };
   const to = toE164(raw); if (!to) return { skipped: 'invalid phone' };
   if (provider === 'aws') {
     const r = await awsSmsClient().send(new SendTextMessageCommand({
@@ -68,7 +71,7 @@ export async function sendSms(userId: number, text: string) {
 
 export async function placeCall(userId: number, attemptId: number, ringSeconds: number) {
   if (!twilioEnabled()) return { simulated: true as const };
-  const raw = await phoneFor(userId); if (!raw) return { skipped: 'no phone' };
+  const { phone: raw } = await contactFor(userId); if (!raw) return { skipped: 'no phone' };
   const to = toE164(raw); if (!to) return { skipped: 'invalid phone' };
   return twilio('Calls.json', {
     To: to, From: config.TWILIO_FROM_NUMBER!, Timeout: String(ringSeconds),

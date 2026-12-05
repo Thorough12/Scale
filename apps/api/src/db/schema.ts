@@ -39,6 +39,10 @@ export const users = pgTable('users', {
   failedLogins: integer('failed_logins').notNull().default(0),
   lockedUntil: ts('locked_until'),
   mustChangePassword: boolean('must_change_password').notNull().default(false),
+  // Text-message consent (TCPA / carrier rules): null = not asked yet, 'granted' or 'declined', with when and which wording.
+  smsConsent: text('sms_consent'),
+  smsConsentAt: ts('sms_consent_at'),
+  smsConsentVersion: text('sms_consent_version'),
   lastLoginAt: ts('last_login_at'),
   createdAt: ts('created_at').notNull().defaultNow(),
   updatedAt: ts('updated_at').notNull().defaultNow(),

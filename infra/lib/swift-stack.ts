@@ -26,6 +26,8 @@ export interface SwiftStackProps extends cdk.StackProps {
   agencyName: string;
   adminEmail: string;
   timezone: string;
+  /** Shown on the public privacy policy and text-alert terms pages. */
+  contactEmail?: string;
   /** Protect data from accidental deletion (deletion protection, retained secrets and storage). */
   production: boolean;
 }
@@ -187,6 +189,7 @@ export class SwiftStack extends cdk.Stack {
       UPLOAD_DIR: '/data/uploads', REQUIRE_MFA_FOR_ADMINS: 'true', GEOCODER: 'census', DEMO_LOGINS: 'false',
       // Amazon Translate and AWS End User Messaging are HIPAA-eligible under the AWS BAA.
       AWS_REGION: this.region, TRANSLATE_PROVIDER: 'aws', SMS_PROVIDER: 'auto',
+      ...(props.contactEmail ? { LEGAL_CONTACT_EMAIL: props.contactEmail } : {}),
     };
     const secrets: Record<string, ecs.Secret> = {
       DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
@@ -261,6 +264,8 @@ export class SwiftStack extends cdk.Stack {
       description: 'Secrets Manager → this secret → "Retrieve secret value" shows the temporary password',
     });
     new cdk.CfnOutput(this, 'IntegrationsSecret', { value: integrations.secretName, description: 'Put your AWS text-message number (AWS_SMS_FROM) here, or Twilio keys' });
+    new cdk.CfnOutput(this, 'SmsTermsUrl', { value: `${publicUrl}/api/legal/sms-terms`, description: 'Text-alert terms (for carrier registration)' });
+    new cdk.CfnOutput(this, 'PrivacyPolicyUrl', { value: `${publicUrl}/api/legal/privacy`, description: 'Privacy policy (for carrier registration)' });
     new cdk.CfnOutput(this, 'LogGroup', { value: logGroup.logGroupName });
   }
 }

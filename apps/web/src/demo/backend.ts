@@ -236,8 +236,9 @@ route('POST', '/auth/login', (_p, b) => {
 }, false);
 route('GET', '/auth/me', () => {
   if (!me) throw err(401, 'Not signed in', { mfaPending: false });
-  return { user: { id: me.id, role: me.role, email: me.email, first_name: me.first_name, last_name: me.last_name, preferred_language: me.preferred_language, has_photo: !!photos[me.id], city: me.city, mfa_enabled: false, must_change_password: !!me.must_change_password },
-    agency: { id: 1, name: 'Brightwater Home Care (demo)', phone: '(215) 555-0140' }, csrf: 'demo', idleMinutes: 15, radiusMiles: RADIUS, requireMfa: false };
+  return { user: { id: me.id, role: me.role, email: me.email, first_name: me.first_name, last_name: me.last_name, preferred_language: me.preferred_language, has_photo: !!photos[me.id], city: me.city, mfa_enabled: false, must_change_password: !!me.must_change_password,
+      sms_consent: me.sms_consent ?? null, sms_consent_at: me.sms_consent_at ?? null },
+    agency: { id: 1, name: import.meta.env.VITE_DEMO_AGENCY || 'Brightwater Home Care (demo)', phone: '(215) 555-0140' }, csrf: 'demo', idleMinutes: 15, radiusMiles: RADIUS, requireMfa: false };
 }, false);
 route('POST', '/auth/logout', () => { if (me) audit('auth.logout'); me = null; return { ok: true }; }, false);
 route('GET', '/auth/demo', () => ({ password: DEMO_PASSWORD, accounts: [
@@ -252,6 +253,11 @@ route('POST', '/auth/password', (_p, b) => {
   if (problems.length) throw err(400, `New password needs ${problems.join(', ')}.`);
   me!.password = b.next; me!.must_change_password = false; audit('auth.password_changed');
   return { ok: true };
+});
+route('POST', '/auth/sms-consent', (_p, b) => {
+  me!.sms_consent = b?.consent ? 'granted' : 'declined'; me!.sms_consent_at = now();
+  audit(b?.consent ? 'sms.consent_granted' : 'sms.consent_declined', 'user', me!.id);
+  return { ok: true, sms_consent: me!.sms_consent, sms_consent_at: me!.sms_consent_at };
 });
 for (const p of ['/auth/mfa/setup', '/auth/mfa/enable', '/auth/mfa/disable']) route('POST', p, () => { throw err(400, 'Two-step verification is available in the full version, not in this demo.'); });
 

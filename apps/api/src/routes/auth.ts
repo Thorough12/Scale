@@ -3,7 +3,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import QRCode from 'qrcode';
 import { and, eq, ne, sql } from 'drizzle-orm';
-import { loginSchema, mfaCodeSchema, passwordChangeSchema, passwordProblems } from '@swift/shared';
+import { loginSchema, mfaCodeSchema, passwordChangeSchema, passwordProblems, smsConsentSchema } from '@swift/shared';
 import { config } from '../config.js';
 import { db, schema } from '../db/index.js';
 import { audit } from '../lib/audit.js';
@@ -78,7 +78,8 @@ router.get('/me', async (req, res) => {
   const u = req.user;
   res.json({
     user: { id: u.id, role: u.role, email: u.email, first_name: u.firstName, last_name: u.lastName, preferred_language: u.preferredLanguage,
-      has_photo: !!u.photoFile, city: u.city, mfa_enabled: u.mfaEnabled, must_change_password: u.mustChangePassword },
+      has_photo: !!u.photoFile, city: u.city, mfa_enabled: u.mfaEnabled, must_change_password: u.mustChangePassword,
+      sms_consent: u.smsConsent, sms_consent_at: u.smsConsentAt },
     agency, csrf: req.sessionRow!.csrf, idleMinutes: config.SESSION_IDLE_MINUTES, radiusMiles: config.DISPATCH_RADIUS_MILES,
     requireMfa: config.REQUIRE_MFA_FOR_ADMINS && u.role === 'admin' && !u.mfaEnabled,
   });
@@ -92,6 +93,16 @@ router.get('/demo', (_req, res) => {
     { role: 'Aide', email: 'lin.chen@brightwater.care', name: 'Lin Chen' },
     { role: 'Client', email: 'walter.green@example.com', name: 'Walter Green' },
   ] });
+});
+
+// Text-alert consent. Recorded with time, wording version and an audit entry as proof of opt-in.
+router.post('/sms-consent', requireAuth, async (req, res) => {
+  const { consent, version } = parse(smsConsentSchema, req.body);
+  const at = new Date();
+  await db.update(users).set({ smsConsent: consent ? 'granted' : 'declined', smsConsentAt: at, smsConsentVersion: version, updatedAt: at })
+    .where(eq(users.id, req.user!.id));
+  await audit(req, consent ? 'sms.consent_granted' : 'sms.consent_declined', { resource: 'user', resourceId: req.user!.id, detail: { version } });
+  res.json({ ok: true, sms_consent: consent ? 'granted' : 'declined', sms_consent_at: at });
 });
 
 router.post('/password', requireAuth, async (req, res) => {

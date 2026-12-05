@@ -11,6 +11,7 @@ new SwiftStack(app, ctx('stackName', 'SWIFT_STACK_NAME', 'Swift')!, {
   agencyName: ctx('agencyName', 'SWIFT_AGENCY_NAME', 'My Home Care Agency')!,
   adminEmail: ctx('adminEmail', 'SWIFT_ADMIN_EMAIL')!,
   timezone: ctx('timezone', 'SWIFT_TIMEZONE', 'America/New_York')!,
+  contactEmail: ctx('contactEmail', 'SWIFT_CONTACT_EMAIL') || undefined,
   production: ctx('production', 'SWIFT_PRODUCTION', 'true') !== 'false',
   description: 'Swift home care scheduling: ECS Fargate, RDS PostgreSQL, ElastiCache Redis, CloudFront',
 });

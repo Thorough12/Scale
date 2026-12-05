@@ -16,6 +16,7 @@ import { router as shifts } from './routes/shifts.js';
 import { router as messages } from './routes/messages.js';
 import { router as misc } from './routes/misc.js';
 import { router as telephony } from './routes/telephony.js';
+import { router as legal } from './routes/legal.js';
 
 export function createApp() {
   const app = express();
@@ -39,6 +40,7 @@ export function createApp() {
   });
 
   app.use('/api/telephony', telephony); // signed by Twilio; no cookies
+  app.use('/api/legal', legal); // public privacy policy and text-message terms
   app.use('/api', express.json({ limit: '200kb' }));
   app.use('/api', apiLimiter);
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }); // never cache PHI

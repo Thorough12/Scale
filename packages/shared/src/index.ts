@@ -39,6 +39,14 @@ const optCoord = z.union([z.coerce.number().min(-180).max(180), z.literal('')]).
 
 export const loginSchema = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(200) });
 export const mfaCodeSchema = z.object({ code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code.') });
+/** Text-alert consent wording shown to aides. Bump the version whenever the wording changes. */
+export const SMS_CONSENT_VERSION = '2026-12-04';
+export const smsConsentText = (brand: string) =>
+  `I agree to receive shift-coverage alerts by text message from ${brand} at the mobile number in my profile. ` +
+  'Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out at any time. ' +
+  'Consent is not a condition of employment.';
+export const smsConsentSchema = z.object({ consent: z.boolean(), version: z.literal(SMS_CONSENT_VERSION) });
+
 export const passwordChangeSchema = z.object({ current: z.string().min(1), next: z.string().max(200) });
 
 export const createUserSchema = z.object({

@@ -15,6 +15,10 @@ on:
         description: Agency time zone
         required: true
         default: America/New_York
+      contact_email:
+        description: Contact email shown on the public privacy policy and text-alert terms
+        required: false
+        default: ''
 
 permissions:
   id-token: write
@@ -30,6 +34,7 @@ jobs:
       SWIFT_AGENCY_NAME: ${{ inputs.agency_name }}
       SWIFT_ADMIN_EMAIL: ${{ inputs.admin_email }}
       SWIFT_TIMEZONE: ${{ inputs.timezone }}
+      SWIFT_CONTACT_EMAIL: ${{ inputs.contact_email }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

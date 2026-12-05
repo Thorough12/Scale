@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TranslateTextCommand } from '@aws-sdk/client-translate';
 import { SendTextMessageCommand } from '@aws-sdk/client-pinpoint-sms-voice-v2';
 
-const phone = vi.hoisted(() => ({ value: '(555) 201-3344' as string | undefined }));
+const phone = vi.hoisted(() => ({ value: '(555) 201-3344' as string | undefined, consent: 'granted' as string | null }));
 vi.mock('../src/db/index.js', () => ({
   schema: { users: { id: 'id', phiEnc: 'phiEnc' } },
   db: {
     select: () => ({ from: () => ({ where: async () => {
       const { encrypt } = await import('../src/lib/crypto.js');
-      return [{ phiEnc: encrypt(phone.value ? { phone: phone.value } : {}) }];
+      return [{ phiEnc: encrypt(phone.value ? { phone: phone.value } : {}), smsConsent: phone.consent }];
     } }) }),
   },
 }));
@@ -20,7 +20,7 @@ const { translate, awsTranslateClient } = await import('../src/services/translat
 const { sendSms, smsProvider, toE164, awsSmsClient } = await import('../src/services/telephony.js');
 
 const saved = { ...config };
-beforeEach(() => { phone.value = '(555) 201-3344'; });
+beforeEach(() => { phone.value = '(555) 201-3344'; phone.consent = 'granted'; });
 afterEach(() => { Object.assign(config, saved); vi.restoreAllMocks(); });
 
 describe('Amazon Translate', () => {
@@ -78,6 +78,15 @@ describe('Text messages', () => {
     await expect(sendSms(7, 'x')).resolves.toEqual({ skipped: 'no phone' });
     phone.value = '12345';
     await expect(sendSms(7, 'x')).resolves.toEqual({ skipped: 'invalid phone' });
+    expect(send).not.toHaveBeenCalled();
+  });
+  it('never texts an aide who has not opted in', async () => {
+    Object.assign(config, { SMS_PROVIDER: 'auto', AWS_SMS_FROM: '+15551112222' });
+    const send = vi.spyOn(awsSmsClient(), 'send');
+    for (const consent of [null, 'declined']) {
+      phone.consent = consent;
+      await expect(sendSms(7, 'x')).resolves.toEqual({ skipped: 'no consent' });
+    }
     expect(send).not.toHaveBeenCalled();
   });
   it('only simulates when texting is not set up', async () => {

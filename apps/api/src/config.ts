@@ -52,6 +52,8 @@ const schema = z.object({
   AWS_SMS_FROM: z.string().optional(),
   AWS_SMS_CONFIGURATION_SET: z.string().optional(),
   AWS_REGION: z.string().optional(),
+  // Shown on the public privacy policy and text-message terms pages
+  LEGAL_CONTACT_EMAIL: z.string().optional(),
 
   TRANSLATE_PROVIDER: z.enum(['aws', 'google', 'deepl', 'libretranslate', 'none']).default('none'),
   GOOGLE_TRANSLATE_API_KEY: z.string().optional(),

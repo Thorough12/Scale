@@ -5,6 +5,7 @@ export type DUser = {
   id: number; role: 'admin' | 'aide' | 'client'; email: string; password: string; first_name: string; last_name: string;
   preferred_language: string; city: string; zip: string; lat: number | null; lng: number | null; phi: Record<string, string>;
   status: 'active' | 'disabled' | 'deleted'; must_change_password?: boolean; last_login_at?: string; created_at: string;
+  sms_consent?: 'granted' | 'declined' | null; sms_consent_at?: string | null;
 };
 export type DShift = { id: number; client: number; aide: number | null; start_at: string; end_at: string; status: string; care_type: string; notes?: string; cancel_reason?: string };
 

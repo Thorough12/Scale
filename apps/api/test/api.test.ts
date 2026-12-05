@@ -9,6 +9,7 @@ import { seed } from '../src/db/seed.js';
 import { startWorkers } from '../src/worker.js';
 import { dispatchQueue, outboundQueue } from '../src/services/queues.js';
 import { login, post, waitFor } from './helpers.js';
+import { SMS_CONSENT_VERSION } from '@swift/shared';
 
 const app = createApp();
 let workers: ReturnType<typeof startWorkers>;
@@ -209,5 +210,39 @@ describe('accounts', () => {
     expect(r.status).toBe(200);
     expect(r.body.releasedShifts).toBeGreaterThan(0);
     expect((await request(app).post('/api/auth/login').send({ email: 'grace.kim@brightwater.care', password: 'CareTeam!2026' })).status).toBe(401);
+  });
+});
+
+describe('text-alert consent', () => {
+  it('records an aide\'s choice with time, wording version and an audit entry', async () => {
+    const m = await login(app, 'maria.lopez@brightwater.care');
+    expect((await m.get('/api/auth/me')).body.user.sms_consent).toBeNull();
+    const r = await post(m, '/api/auth/sms-consent', { consent: true, version: SMS_CONSENT_VERSION });
+    expect(r.status).toBe(200);
+    const me = (await m.get('/api/auth/me')).body.user;
+    expect(me.sms_consent).toBe('granted');
+    expect(me.sms_consent_at).toBeTruthy();
+    const [u] = await db.select().from(schema.users).where(eq(schema.users.email, 'maria.lopez@brightwater.care'));
+    expect(u!.smsConsentVersion).toBe(SMS_CONSENT_VERSION);
+    const logged = await db.select().from(schema.auditLog).where(and(eq(schema.auditLog.action, 'sms.consent_granted'), eq(schema.auditLog.userId, u!.id)));
+    expect(logged.length).toBe(1);
+    await post(m, '/api/auth/sms-consent', { consent: false, version: SMS_CONSENT_VERSION });
+    expect((await m.get('/api/auth/me')).body.user.sms_consent).toBe('declined');
+  });
+  it('rejects consent to outdated wording', async () => {
+    const m = await login(app, 'lin.chen@brightwater.care');
+    expect((await post(m, '/api/auth/sms-consent', { consent: true, version: '2020-01-01' })).status).toBe(400);
+  });
+  it('serves the privacy policy and text terms publicly, without a session', async () => {
+    for (const path of ['/api/legal/privacy', '/api/legal/sms-terms']) {
+      const r = await request(app).get(path);
+      expect(r.status).toBe(200);
+      expect(r.type).toBe('text/html');
+      expect(r.text).toContain('Brightwater');
+    }
+    const terms = await request(app).get('/api/legal/sms-terms');
+    expect(terms.text).toMatch(/STOP/);
+    expect(terms.text).toMatch(/Message and data rates may apply/);
+    expect((await request(app).get('/api/legal/privacy')).text).toMatch(/do not sell, rent or share mobile numbers/);
   });
 });

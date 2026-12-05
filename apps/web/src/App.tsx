@@ -10,6 +10,7 @@ import { useLive } from './hooks/useLive';
 import { useIdle } from './hooks/useIdle';
 import { Avatar, Dialog, DialogHead, useToast } from './components/ui';
 import { IncomingCallDialog } from './components/IncomingCall';
+import { SmsConsentFields, useSaveSmsConsent } from './components/SmsConsent';
 import { Login } from './pages/Login';
 import { Today } from './pages/admin/Today';
 import { Schedule } from './pages/admin/Schedule';
@@ -115,6 +116,7 @@ function Shell() {
         </Routes>
       </main>
     </div>
+    {me.role === 'aide' && !me.must_change_password && me.sms_consent == null && <SmsConsentPrompt />}
     {live.call && live.call.attemptId !== live.endedCall && <IncomingCallDialog call={live.call} onDone={live.clearCall} />}
     {idle.warning && <Dialog label="Still there?" onClose={idle.stay}>
       <DialogHead title="Still there?" onClose={idle.stay} />
@@ -122,4 +124,17 @@ function Shell() {
       <div className="dlg-foot"><button className="btn" onClick={() => s.signOut('You signed out.')}>Sign out now</button><button className="btn primary" onClick={idle.stay}>Stay signed in</button></div>
     </Dialog>}
   </div>;
+}
+
+/** Asked once when an aide joins (right after they set their own password). Either answer is recorded. */
+function SmsConsentPrompt() {
+  const [checked, setChecked] = useState(false);
+  const save = useSaveSmsConsent();
+  const answer = (v: boolean) => void save(v);
+  return <Dialog label="Text alerts" onClose={() => answer(false)} dismissable={false}>
+    <DialogHead title="Get shift alerts by text?" onClose={() => answer(false)} />
+    <div className="dlg-body"><SmsConsentFields checked={checked} onChange={setChecked} /></div>
+    <div className="dlg-foot"><button className="btn" onClick={() => answer(false)}>No thanks</button>
+      <button className="btn primary" disabled={!checked} onClick={() => answer(true)}>Turn on text alerts</button></div>
+  </Dialog>;
 }
